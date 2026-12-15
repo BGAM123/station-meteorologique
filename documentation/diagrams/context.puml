@@ -1,0 +1,24 @@
+@startuml
+left to right direction
+actor Administrateur
+actor Meteorologue
+actor Etudiant
+actor "Application tierce" as App
+actor "Terminal inscrit" as Terminal
+rectangle "Station météorologique" {
+ usecase "Administrer capteurs" as U1
+ usecase "Consulter mesures et carte" as U2
+ usecase "Exporter CSV/XLSX" as U3
+ usecase "API REST / SOAP" as U4
+ usecase "Simuler, valider et historiser" as U5
+ usecase "Notifier abonnés" as U6
+}
+Administrateur --> U1
+Administrateur --> U2
+Meteorologue --> U2
+Meteorologue --> U3
+Etudiant --> U2
+App --> U4
+Terminal --> U6
+U5 --> U6
+@enduml

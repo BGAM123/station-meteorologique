@@ -1,0 +1,14 @@
+@startuml
+[*] --> REGISTERED
+REGISTERED --> ACTIVE : démarrer
+REGISTERED --> INACTIVE : désactiver
+ACTIVE --> INACTIVE : arrêter
+ACTIVE --> FAILED : panne simulée
+ACTIVE --> MAINTENANCE : maintenance
+INACTIVE --> ACTIVE : démarrer
+INACTIVE --> MAINTENANCE : maintenance
+FAILED --> MAINTENANCE : diagnostiquer
+FAILED --> INACTIVE : désactiver
+MAINTENANCE --> ACTIVE : remise en service
+MAINTENANCE --> INACTIVE : désactiver
+@enduml

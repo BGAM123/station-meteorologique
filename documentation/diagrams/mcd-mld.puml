@@ -1,0 +1,26 @@
+@startuml
+entity users { * id : UUID <<PK>>; -- username : varchar <<UQ>>; password_hash : varchar; enabled : boolean }
+entity roles { * id : UUID <<PK>>; -- code : varchar <<UQ>> }
+entity user_roles { * user_id : UUID <<FK>>; * role_id : UUID <<FK>> }
+entity sensor_types { * id : UUID <<PK>>; -- code : varchar <<UQ>>; label : varchar }
+entity measurement_types { * id : UUID <<PK>>; -- sensor_type_id : UUID <<FK>>; code : varchar; unit : varchar; min_value : numeric; max_value : numeric }
+entity locations { * id : UUID <<PK>>; -- point : geography(Point,4326) }
+entity sensors { * id : UUID <<PK>>; -- reference : varchar <<UQ>>; sensor_type_id : UUID <<FK>>; location_id : UUID <<FK>>; status : varchar; interval_seconds : int; config_json : jsonb; created_at : timestamptz }
+entity measurements { * id : UUID <<PK>>; -- sensor_id : UUID <<FK>>; measurement_type_id : UUID <<FK>>; value : numeric; unit : varchar; measured_at : timestamptz; received_at : timestamptz }
+entity terminals { * id : UUID <<PK>>; -- name : varchar; credential_hash : varchar; connected_at : timestamptz }
+entity subscriptions { * id : UUID <<PK>>; -- terminal_id : UUID <<FK>>; sensor_id : UUID <<FK>> }
+entity notifications { * id : UUID <<PK>>; -- terminal_id : UUID <<FK>>; measurement_id : UUID <<FK>>; sent_at : timestamptz; status : varchar }
+entity applications { * id : UUID <<PK>>; -- name : varchar }
+entity api_keys { * id : UUID <<PK>>; -- application_id : UUID <<FK>>; key_hash : varchar <<UQ>>; scopes : varchar }
+roles ||--o{ user_roles
+users ||--o{ user_roles
+sensor_types ||--o{ measurement_types
+sensor_types ||--o{ sensors
+locations ||--|| sensors
+sensors ||--o{ measurements
+measurement_types ||--o{ measurements
+terminals ||--o{ subscriptions
+sensors ||--o{ subscriptions
+terminals ||--o{ notifications
+applications ||--o{ api_keys
+@enduml

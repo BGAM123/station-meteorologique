@@ -1,0 +1,19 @@
+@startuml
+start
+:Scheduler choisit capteur ACTIVE;
+:Générer variation progressive + bruit borné;
+:Adapter vers mesure canonique;
+if (Capteur et type compatibles ?) then (oui)
+ :Valider valeur, unité et dates;
+ if (Valide ?) then (oui)
+  :Persister mesure;
+  :Après commit publier événement;
+  :Notifier abonnés concernés;
+ else (non)
+  :Journaliser motif et rejeter;
+ endif
+else (non)
+ :Rejeter et journaliser;
+endif
+stop
+@enduml

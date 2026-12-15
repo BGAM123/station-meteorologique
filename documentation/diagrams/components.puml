@@ -1,0 +1,22 @@
+@startuml
+package "Interface" { [REST Controllers]; [SOAP Endpoints]; [WebSocket Gateway]; [React UI] }
+package "Application" { [Use Cases]; [Station Facade]; [Ports] }
+package "Domaine" { [Sensor]; [Measurement]; [Validation Strategies]; [Sensor States] }
+package "Infrastructure" { [JPA/PostGIS Adapters]; [Simulator Adapters]; [Event Publisher]; [CSV/XLSX Writers]; [Security] }
+database "PostgreSQL + PostGIS" as DB
+cloud "Terminaux / applications tierces" as Clients
+[React UI] --> [REST Controllers]
+[REST Controllers] --> [Use Cases]
+[SOAP Endpoints] --> [Use Cases]
+[WebSocket Gateway] --> [Event Publisher]
+[Use Cases] --> [Ports]
+[Use Cases] --> [Sensor]
+[Use Cases] --> [Measurement]
+[Ports] --> [JPA/PostGIS Adapters]
+[JPA/PostGIS Adapters] --> DB
+[Simulator Adapters] --> [Use Cases]
+[Event Publisher] --> [WebSocket Gateway]
+Clients --> [SOAP Endpoints]
+Clients --> [REST Controllers]
+Clients --> [WebSocket Gateway]
+@enduml

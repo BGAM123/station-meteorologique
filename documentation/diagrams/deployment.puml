@@ -1,0 +1,15 @@
+@startuml
+node "Hôte Docker" {
+ node "Compose network" {
+  node "Nginx (optionnel)" as N
+  node "Frontend React" as FE
+  node "Backend Spring Boot" as BE
+  database "PostgreSQL + PostGIS" as DB
+ }
+}
+cloud "Navigateur / terminal" as C
+C --> N
+N --> FE
+N --> BE : REST/SOAP/WebSocket
+BE --> DB : JDBC
+@enduml
