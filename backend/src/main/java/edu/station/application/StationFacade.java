@@ -10,6 +10,9 @@ public class StationFacade {
  public StationFacade(StationService station,MeasurementQueryUseCase queries){this.station=station;this.queries=queries;}
  public Sensor registerSensor(String ref,String name,SensorType type,double lat,double lon,int interval,double base,double amplitude){return station.create(ref,name,type,lat,lon,interval,base,amplitude);}
  public List<Sensor> sensors(){return station.sensors();}
+ public Sensor sensor(UUID id){return station.get(id);}
+ public Sensor status(UUID id,SensorStatus status){return station.status(id,status);}
+ public Sensor update(UUID id,String name,int interval,double baseline,double amplitude){return station.update(id,name,interval,baseline,amplitude);}
  public List<Measurement> history(UUID sensorId,SensorType type,Instant from,Instant to,int page,int size){return queries.search(new MeasurementCriteria(sensorId,type,from,to,page,size));}
  public long measurementCount(){return queries.count();}
 }

@@ -1,5 +1,7 @@
 # Backend prototype — Java 17 requis
 
+Lancement Docker depuis la racine : `docker compose up --build`. Le Compose configure PostgreSQL/PostGIS et des comptes de démonstration. Identifiants locaux : `admin/admin-dev-only`, `meteorologue/meteo-dev-only`, `etudiant/student-dev-only`. Changez ces mots de passe dans `.env` avant toute utilisation hors poste de développement. Copiez `.env.example` vers `.env` pour les modifier. Si le volume `station-data` a été initialisé avec d'autres identifiants PostgreSQL, il conserve ses anciens paramètres; il faut alors utiliser le bon `DB_PASSWORD` ou réinitialiser volontairement ce volume.
+
 Depuis ce dossier : `mvn spring-boot:run` avec PostgreSQL/PostGIS configuré via `DB_URL`, `DB_USER`, `DB_PASSWORD`. Ou depuis le dossier station : `docker compose --env-file .env up --build -d`.
 
 Endpoints initiaux : `GET /api/sensors`, `POST /api/sensors`, `POST /api/sensors/demo`, `GET /api/measurements? sensorId=<uuid>`. Les capteurs de démonstration et mesures générées sont fictifs. Le scheduler échantillonne chaque capteur actif suivant son intervalle, avec sinusoïde et bruit borné.
