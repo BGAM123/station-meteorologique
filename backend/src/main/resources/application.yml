@@ -1,0 +1,27 @@
+spring:
+  application:
+    name: weather-station
+  datasource:
+    url: jdbc:postgresql://localhost:5432/station
+    username: station
+    password: station
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update        # use Flyway/Liquibase in production
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+server:
+  port: 8080
+station:
+  simulation:
+    enabled: true             # simulated sensors (kits / atelier de simulation)
+    interval-ms: 5000
+  webhook:
+    timeout-ms: 3000
+    max-failures: 5           # a terminal that fails N times in a row is detached
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html

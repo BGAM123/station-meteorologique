@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weather station console</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="app">
+  <aside class="nav">
+    <div class="brand"><span class="logo">◐</span><div><b>MétéoStation</b><small>Operations console</small></div></div>
+    <nav>
+      <a href="#overview">Overview</a><a href="#sensors">Sensors</a><a href="#data">Data and export</a>
+      <a href="#terminals">Terminals</a><a href="#integrations">Integrations</a>
+    </nav>
+    <div class="nav-foot"><a href="/swagger-ui.html" target="_blank" rel="noopener">API reference</a></div>
+  </aside>
+  <div>
+    <header class="top"><h1 id="title"></h1>
+      <div class="top-r"><span class="pill wait" id="live">Connecting</span><button class="btn ghost sm" id="theme">Switch theme</button></div>
+    </header>
+    <main>
+      <section id="v-overview">
+        <div class="kpis" id="kpis"></div>
+        <div class="grid2">
+          <div class="card"><div class="card-h"><h2>Sensor network</h2><small id="sum"></small></div><div id="map"></div></div>
+          <div class="card"><div class="card-h"><h2>Live readings</h2></div><ul class="feed" id="feed"></ul></div>
+        </div>
+        <div class="card"><div class="card-h"><h2>Live trend</h2><div class="tabs" id="ptabs"></div></div><div class="chart"><canvas id="liveChart"></canvas></div></div>
+      </section>
+
+      <section id="v-sensors" hidden>
+        <div class="card"><div class="card-h"><h2>Sensors</h2><small>Change a status to stop or resume acquisition</small></div><div class="tbl" id="sensorTbl"></div></div>
+        <div class="card"><div class="card-h"><h2>Add a sensor</h2></div>
+          <form class="f" id="fSensor">
+            <label>Name<input name="name" required placeholder="Thermometer roof"></label>
+            <label>Parameter<select name="parameterCode" class="pSel" required></select></label>
+            <label>Latitude<input name="latitude" type="number" step="any" min="-90" max="90" required value="3.8667"></label>
+            <label>Longitude<input name="longitude" type="number" step="any" min="-180" max="180" required value="11.5167"></label>
+            <label>Source<select name="mode"><option value="SIMULATED">Simulated</option><option value="PUSH">Real device (pushes data)</option></select></label>
+            <div class="actions"><button class="btn">Add sensor</button></div>
+          </form></div>
+      </section>
+
+      <section id="v-data" hidden>
+        <div class="card"><div class="card-h"><h2>Measurement history</h2></div>
+          <form class="f" id="fData">
+            <label>Parameter<select name="param" class="pSel all"></select></label>
+            <label>Sensor<select name="sensor" id="sSel"></select></label>
+            <label>From<input name="from" type="datetime-local"></label>
+            <label>To<input name="to" type="datetime-local"></label>
+            <label>Max rows<input name="limit" type="number" min="1" max="50000" value="1000"></label>
+            <div class="actions">
+              <button class="btn">Show data</button>
+              <button type="button" class="btn ghost" data-fmt="csv">Download CSV</button>
+              <button type="button" class="btn ghost" data-fmt="xls">Download XLS</button>
+              <button type="button" class="btn ghost" data-fmt="json">Download JSON</button>
+            </div>
+          </form></div>
+        <div class="card"><div class="chart"><canvas id="histChart"></canvas></div></div>
+        <div class="card"><div class="card-h"><h2>Readings</h2><small id="histCount"></small></div><div class="tbl" id="histTbl"></div></div>
+      </section>
+
+      <section id="v-terminals" hidden>
+        <div class="card"><div class="card-h"><h2>Registered terminals</h2><small>Devices and apps that receive every new reading</small></div><div class="tbl" id="termTbl"></div></div>
+        <div class="card"><div class="card-h"><h2>Register a terminal</h2></div>
+          <form class="f" id="fTerm">
+            <label>Name<input name="name" required placeholder="Lobby display"></label>
+            <label>Delivery<select name="type"><option value="WEBHOOK">Webhook (we call your URL)</option><option value="SSE">Live stream (you connect)</option></select></label>
+            <label>Callback URL<input name="callbackUrl" type="url" placeholder="https://example.com/hook"></label>
+            <label>Only parameter<select name="parameterCode" class="pSel all"></select></label>
+            <div class="actions"><button class="btn">Register terminal</button></div>
+          </form></div>
+      </section>
+
+      <section id="v-integrations" hidden>
+        <div class="card"><div class="card-h"><h2>Connect another system</h2><small>Base URL: <code id="base"></code></small></div>
+          <p class="muted" style="margin-top:0">Any application can read data over REST/JSON, push readings, or subscribe to be notified the moment a reading arrives. The full contract is in the <a href="/swagger-ui.html" target="_blank" rel="noopener">API reference</a> and the <a href="/v3/api-docs" target="_blank" rel="noopener">OpenAPI file</a>.</p>
+          <div class="tbl"><table><thead><tr><th>Method</th><th>Path</th><th>Purpose</th></tr></thead><tbody id="eps"></tbody></table></div></div>
+        <div id="snips"></div>
+      </section>
+    </main>
+  </div>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
