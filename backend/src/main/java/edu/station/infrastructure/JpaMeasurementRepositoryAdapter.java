@@ -11,10 +11,14 @@ public class JpaMeasurementRepositoryAdapter implements MeasurementRepository {
  public Measurement save(Measurement m){jpa.save(new MeasurementEntity(m));return m;}
  public List<Measurement> latest(UUID sensorId,int limit){var rows=sensorId==null?jpa.findTop100ByOrderByMeasuredAtDesc():jpa.findTop100BySensorIdOrderByMeasuredAtDesc(sensorId);return rows.stream().limit(Math.min(limit,100)).map(this::domain).toList();}
  public long count(){return jpa.count();}
- public List<Measurement> search(MeasurementCriteria c){Pageable p=PageRequest.of(c.page(),c.size(),Sort.by(Sort.Direction.DESC,"measuredAt"));Page<MeasurementEntity> result;
-  if(c.sensorId()!=null&&c.type()!=null&&c.from()!=null&&c.to()!=null)result=jpa.findBySensorIdAndTypeAndMeasuredAtBetween(c.sensorId(),c.type(),c.from(),c.to(),p);
-  else if(c.sensorId()!=null)result=jpa.findBySensorId(c.sensorId(),p);else if(c.type()!=null)result=jpa.findByType(c.type(),p);else if(c.from()!=null&&c.to()!=null)result=jpa.findByMeasuredAtBetween(c.from(),c.to(),p);else result=jpa.findAll(p);
-  return result.getContent().stream().map(this::domain).toList();
+ public void deleteBySensorId(UUID id){jpa.deleteBySensorId(id);}
+ public List<Measurement> search(MeasurementCriteria c){Pageable p=PageRequest.of(c.page(),c.size(),Sort.by(Sort.Direction.DESC,"measuredAt"));
+  org.springframework.data.jpa.domain.Specification<MeasurementEntity> spec=(root,query,cb)->cb.conjunction();
+  if(c.sensorId()!=null)spec=spec.and((root,query,cb)->cb.equal(root.get("sensorId"),c.sensorId()));
+  if(c.type()!=null)spec=spec.and((root,query,cb)->cb.equal(root.get("type"),c.type()));
+  if(c.from()!=null)spec=spec.and((root,query,cb)->cb.greaterThanOrEqualTo(root.get("measuredAt"),c.from()));
+  if(c.to()!=null)spec=spec.and((root,query,cb)->cb.lessThanOrEqualTo(root.get("measuredAt"),c.to()));
+  return jpa.findAll(spec,p).getContent().stream().map(this::domain).toList();
  }
  private Measurement domain(MeasurementEntity e){return new Measurement(e.id,e.sensorId,e.type,e.value,e.unit,e.measuredAt,e.receivedAt);}
 }

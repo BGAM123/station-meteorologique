@@ -1,6 +1,6 @@
 # Dossier des Design Patterns — contrats de réalisation
 
-**Statut : spécification cible.** Les contrats et diagrammes ci-dessous indiquent ce que les futurs incréments doivent implémenter. Ils ne décrivent pas tous le code actuellement présent dans `backend/`. Les noms de packages sont indicatifs mais leur séparation est obligatoire : `domain`, `application.port`, `application.usecase`, `infrastructure`, `api`.
+**Statut : conception et implémentation.** Chaque pattern présente le contrat visé et un extrait du code réellement présent dans `backend/`. Les extraits illustrent l'état actuel, avec ses limites précisées dans chaque section; ils ne signifient pas que tous les critères de réalisation du contrat sont déjà couverts.
 
 ## Vue d'ensemble
 
@@ -32,6 +32,23 @@
 **À proscrire.** Switch central sur les types, appel direct à `new Thermometer()` dans un contrôleur, fabrique qui réalise la persistance.
 
 **Limites.** Ajouter un type exige un nouveau créateur/adaptateur et une migration/seed de type, mais pas de modification du use case.
+
+### Implémentation actuelle dans le backend
+
+La fabrique injecte les créateurs Spring et vérifie qu'il existe exactement une correspondance. Pour le moment, `DefaultSensorCreator` est l'unique créateur générique.
+
+```java
+// backend/src/main/java/edu/station/application/factory/SensorFactory.java
+public Sensor create(SensorConfig config) {
+    List<SensorCreator> matches = creators.stream()
+        .filter(creator -> creator.supports(config.type()))
+        .toList();
+    if (matches.size() != 1) {
+        throw new IllegalArgumentException("Nombre de fabriques incompatible avec le type " + config.type());
+    }
+    return matches.get(0).create(config);
+}
+```
 
 ```plantuml
 @startuml
@@ -67,6 +84,24 @@ CreateSensorUseCase --> SensorFactory
 
 **Limites.** Le mapping doit documenter conversions et précision; une source réelle nécessitera gestion de reconnexion et d'horloge.
 
+### Implémentation actuelle dans le backend
+
+Le port `MeasurementAdapter` convertit le format brut en mesure du domaine. L'adaptateur disponible accepte les types connus et construit une mesure canonique; le simulateur est encore déterministe et local.
+
+```java
+// backend/src/main/java/edu/station/application/simulation/CanonicalMeasurementAdapter.java
+public Measurement adapt(Sensor sensor, RawReading reading) {
+    return Measurement.builder()
+        .sensorId(sensor.id())
+        .type(sensor.type())
+        .value(reading.value())
+        .unit(reading.unit())
+        .measuredAt(reading.measuredAt())
+        .receivedAt(Instant.now())
+        .build();
+}
+```
+
 ```plantuml
 @startuml
 interface SimulatorPort { +start(sensorId); +stop(sensorId); +read(sensorId): RawReading }
@@ -99,6 +134,31 @@ TemperatureAdapter ..> Measurement : maps to
 
 **Limites.** Les seuils doivent provenir d'une configuration validée et versionnée; les bornes pédagogiques ne constituent pas des limites scientifiques universelles.
 
+### Implémentation actuelle dans le backend
+
+`StationService` vérifie la compatibilité capteur/mesure, sélectionne la stratégie prenant en charge le type, puis valide avant persistance. La stratégie actuelle applique les bornes définies dans `SensorType`.
+
+```java
+// backend/src/main/java/edu/station/application/StationService.java
+MeasurementValidationStrategy validator = validators.stream()
+    .filter(candidate -> candidate.supports(measurement.type()))
+    .findFirst()
+    .orElseThrow();
+validator.validate(measurement);
+measurements.save(measurement);
+events.publishEvent(measurement);
+```
+
+```java
+// backend/src/main/java/edu/station/application/validation/RangeValidationStrategy.java
+public void validate(Measurement measurement) {
+    if (measurement.value() < measurement.type().min
+            || measurement.value() > measurement.type().max) {
+        throw new IllegalArgumentException("Valeur hors plage pour " + measurement.type());
+    }
+}
+```
+
 ```plantuml
 @startuml
 interface MeasurementValidationStrategy { +supports(type): boolean; +validate(measurement): ValidationResult }
@@ -124,6 +184,21 @@ AcquireMeasurementUseCase --> ValidationStrategyRegistry
 **Exemple.** `ActiveState.fail(sensor)` bascule en FAILED; `RegisteredState.fail(sensor)` refuse.
 
 **Limites.** Éviter une classe par état si l'état ne change aucune règle; dans ce cas une machine de transitions explicite est suffisante. L'historique des transitions doit être conservé.
+
+### Implémentation actuelle dans le backend
+
+Le domaine garde une table de transitions autorisées et `Sensor.transition` refuse toute transition non permise avant de produire un nouveau record immuable.
+
+```java
+// backend/src/main/java/edu/station/domain/Sensor.java
+public Sensor transition(SensorStatus target) {
+    if (!SensorStates.of(status).allows(target)) {
+        throw new IllegalStateException("Transition interdite: " + status + " -> " + target);
+    }
+    return new Sensor(id, reference, name, type, latitude, longitude, target,
+        intervalSeconds, baseline, amplitude, createdAt);
+}
+```
 
 ```plantuml
 @startuml
@@ -152,6 +227,18 @@ Maintenance --> Inactive : deactivate
 
 **Limites.** Événement Spring local suffisant en instance unique; plusieurs instances exigent outbox/broker ou mécanisme partagé pour éviter pertes et incohérences.
 
+### Implémentation actuelle dans le backend
+
+Le listener reçoit l'événement seulement après le commit de la transaction. Il délègue à un handler WebSocket qui sérialise et diffuse la mesure aux sessions ouvertes. Le filtrage par terminal abonné n'est pas encore modélisé.
+
+```java
+// backend/src/main/java/edu/station/infrastructure/MeasurementEventListener.java
+@TransactionalEventListener
+public void afterCommit(Measurement measurement) {
+    webSocket.broadcast(measurement);
+}
+```
+
 ```plantuml
 @startuml
 interface Observer { +onEvent(event) }
@@ -175,6 +262,23 @@ AcquireMeasurementUseCase --> MeasurementEventPublisher : after commit
 **Contrat.** `StationFacade` propose des opérations applicatives cohérentes (registerSensor, startSimulation, stopSimulation, acquire, queryHistory, export). Elle délègue aux use cases; règles et transactions restent dans ces derniers. Les contrôleurs appliquent transport/authentification puis délèguent.
 
 **Limites.** Ne pas transformer la façade en classe fourre-tout; garder une façade applicative mince ou plusieurs façades par sous-domaine.
+
+### Implémentation actuelle dans le backend
+
+Les contrôleurs REST et le endpoint SOAP délèguent leurs opérations à `StationFacade`, qui orchestre le service de station et les requêtes de mesures.
+
+```java
+// backend/src/main/java/edu/station/application/StationFacade.java
+public Sensor registerSensor(String reference, String name, SensorType type,
+        double latitude, double longitude, int interval, double baseline, double amplitude) {
+    return station.create(reference, name, type, latitude, longitude, interval, baseline, amplitude);
+}
+
+public List<Measurement> history(UUID sensorId, SensorType type,
+        Instant from, Instant to, int page, int size) {
+    return queries.search(new MeasurementCriteria(sensorId, type, from, to, page, size));
+}
+```
 
 ```plantuml
 @startuml
@@ -201,6 +305,28 @@ StationFacade --> ExportUseCases
 **Contrat.** Les interfaces `SensorRepository`, `MeasurementRepository`, `SubscriptionRepository` sont des ports applicatifs/domainiques. Les adaptateurs `JpaSensorRepositoryAdapter`, etc. implémentent ces ports et traduisent entités DB/domaines. Les use cases ne voient que les interfaces. Pagination et filtres sont exprimés en critères métier, sans types Spring Data dans les ports.
 
 **Limites.** Ne pas créer des repositories génériques sans besoin; les méthodes reflètent les opérations métier requises.
+
+### Implémentation actuelle dans le backend
+
+Le service dépend du port applicatif `SensorRepository`; l'adaptateur JPA transforme les objets du domaine en entités et inversement.
+
+```java
+// backend/src/main/java/edu/station/application/port/SensorRepository.java
+public interface SensorRepository {
+    Sensor save(Sensor sensor);
+    Optional<Sensor> findById(UUID id);
+    Optional<Sensor> findByReference(String reference);
+    List<Sensor> findAll();
+    void delete(UUID id);
+}
+```
+
+```java
+// backend/src/main/java/edu/station/infrastructure/JpaSensorRepositoryAdapter.java
+public Sensor save(Sensor sensor) {
+    return jpa.save(new SensorEntity(sensor)).toDomain();
+}
+```
 
 ```plantuml
 @startuml
@@ -230,6 +356,22 @@ AcquireMeasurementUseCase --> MeasurementRepository
 **Exemple.** L'adaptateur mappe la lecture brute avec `Measurement.builder().sensorId(...).type(...).value(...).unit(...).measuredAt(...).receivedAt(...).build()`.
 
 **Limites.** Pour un record immuable à peu de champs, Builder peut être inutile; son intérêt est la construction multi-adaptateur et les champs obligatoires explicites.
+
+### Implémentation actuelle dans le backend
+
+Le Builder valide les champs obligatoires au `build()`, puis le constructeur de `Measurement` contrôle les invariants structurels, notamment la finitude de la valeur et l'unité canonique.
+
+```java
+// backend/src/main/java/edu/station/domain/Measurement.java
+public Measurement build() {
+    if (sensorId == null || type == null || value == null || unit == null
+            || measuredAt == null || receivedAt == null) {
+        throw new IllegalStateException("Champs de mesure manquants");
+    }
+    return new Measurement(UUID.randomUUID(), sensorId, type, value,
+        unit, measuredAt, receivedAt);
+}
+```
 
 ```plantuml
 @startuml

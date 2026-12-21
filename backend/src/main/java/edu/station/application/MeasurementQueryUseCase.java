@@ -8,5 +8,6 @@ public class MeasurementQueryUseCase {
  private final MeasurementRepository repository;
  public MeasurementQueryUseCase(MeasurementRepository repository){this.repository=repository;}
  public List<Measurement> search(MeasurementCriteria criteria){return repository.search(criteria);}
+ public List<Measurement> latest(UUID sensorId){return repository.latest(sensorId,100);}
  public long count(){return repository.count();}
 }

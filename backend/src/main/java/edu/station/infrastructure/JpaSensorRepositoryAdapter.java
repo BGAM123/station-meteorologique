@@ -11,6 +11,7 @@ public class JpaSensorRepositoryAdapter implements SensorRepository {
  public Optional<Sensor> findById(UUID id){return jpa.findById(id).map(SensorEntity::toDomain);}
  public Optional<Sensor> findByReference(String ref){return jpa.findByReference(ref).map(SensorEntity::toDomain);}
  public List<Sensor> findAll(){return jpa.findAll().stream().map(SensorEntity::toDomain).toList();}
+ public void delete(UUID id){jpa.deleteById(id);}
 }
 
 

@@ -13,6 +13,8 @@ public class StationFacade {
  public Sensor sensor(UUID id){return station.get(id);}
  public Sensor status(UUID id,SensorStatus status){return station.status(id,status);}
  public Sensor update(UUID id,String name,int interval,double baseline,double amplitude){return station.update(id,name,interval,baseline,amplitude);}
+ public void delete(UUID id){station.delete(id);}
+ public List<Measurement> latest(UUID id){station.get(id);return queries.latest(id);}
  public List<Measurement> history(UUID sensorId,SensorType type,Instant from,Instant to,int page,int size){return queries.search(new MeasurementCriteria(sensorId,type,from,to,page,size));}
  public long measurementCount(){return queries.count();}
 }

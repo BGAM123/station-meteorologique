@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://schemas.xmlsoap.org/wsdl/" xmlns:tns="urn:edu.station:weather:v1" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:xsd="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:edu.station:weather:v1" name="StationWeatherService">
+  <types><xsd:schema targetNamespace="urn:edu.station:weather:v1" elementFormDefault="qualified">
+    <xsd:element name="GetMeasurementsRequest"><xsd:complexType><xsd:sequence><xsd:element name="sensorId" type="xsd:string" minOccurs="0"/></xsd:sequence></xsd:complexType></xsd:element>
+    <xsd:element name="GetMeasurementsResponse"><xsd:complexType><xsd:sequence><xsd:element name="measurement" minOccurs="0" maxOccurs="unbounded"><xsd:complexType><xsd:sequence><xsd:element name="id" type="xsd:string"/><xsd:element name="sensorId" type="xsd:string"/><xsd:element name="type" type="xsd:string"/><xsd:element name="value" type="xsd:double"/><xsd:element name="unit" type="xsd:string"/><xsd:element name="measuredAt" type="xsd:dateTime"/></xsd:sequence></xsd:complexType></xsd:element></xsd:sequence></xsd:complexType></xsd:element>
+  </xsd:schema></types>
+  <message name="GetMeasurementsInput"><part name="parameters" element="tns:GetMeasurementsRequest"/></message>
+  <message name="GetMeasurementsOutput"><part name="parameters" element="tns:GetMeasurementsResponse"/></message>
+  <portType name="StationWeatherPortType"><operation name="GetMeasurements"><input message="tns:GetMeasurementsInput"/><output message="tns:GetMeasurementsOutput"/></operation></portType>
+  <binding name="StationWeatherBinding" type="tns:StationWeatherPortType"><soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/><operation name="GetMeasurements"><soap:operation soapAction="GetMeasurements"/><input><soap:body use="literal"/></input><output><soap:body use="literal"/></output></operation></binding>
+  <service name="StationWeatherService"><port name="StationWeatherPort" binding="tns:StationWeatherBinding"><soap:address location="/soap"/></port></service>
+</definitions>

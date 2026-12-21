@@ -12,14 +12,15 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.http.HttpMethod;
 
 @Configuration
 @EnableMethodSecurity
 public class SecurityConfiguration {
     @Bean SecurityFilterChain security(HttpSecurity http) throws Exception {
         return http.csrf(csrf -> csrf.ignoringRequestMatchers("/ws/**", "/soap/**"))
-                .authorizeHttpRequests(auth -> auth.requestMatchers("/ws/**", "/soap/**").authenticated()
-                        .requestMatchers("/api/sensors", "/api/sensors/*", "/api/measurements", "/api/stats", "/api/exports/**").authenticated()
+                .authorizeHttpRequests(auth -> auth.requestMatchers("/ws/**").permitAll().requestMatchers("/soap/**").authenticated()
+                        .requestMatchers(HttpMethod.GET,"/api/sensors","/api/sensors/*","/api/sensors/*/measurements/latest","/api/measurements","/api/stats","/api/exports/**").authenticated()
                         .requestMatchers("/api/**").hasRole("ADMIN").anyRequest().authenticated())
                 .httpBasic(Customizer.withDefaults()).build();
     }

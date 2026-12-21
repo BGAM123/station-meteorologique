@@ -28,7 +28,11 @@ C:\Users\LENOVO\Desktop\projetGL\station-meteorologique\backend\src\main\java\ed
 C:\Users\LENOVO\Desktop\projetGL\station-meteorologique\backend\src\main\java\edu\station\infrastructure\MeasurementEntity.java
 C:\Users\LENOVO\Desktop\projetGL\station-meteorologique\backend\src\main\java\edu\station\infrastructure\MeasurementEventListener.java
 C:\Users\LENOVO\Desktop\projetGL\station-meteorologique\backend\src\main\java\edu\station\infrastructure\MeasurementJpaRepository.java
+C:\Users\LENOVO\Desktop\projetGL\station-meteorologique\backend\src\main\java\edu\station\infrastructure\MeasurementWebSocketHandler.java
 C:\Users\LENOVO\Desktop\projetGL\station-meteorologique\backend\src\main\java\edu\station\infrastructure\SecurityConfiguration.java
 C:\Users\LENOVO\Desktop\projetGL\station-meteorologique\backend\src\main\java\edu\station\infrastructure\SensorEntity.java
 C:\Users\LENOVO\Desktop\projetGL\station-meteorologique\backend\src\main\java\edu\station\infrastructure\SensorJpaRepository.java
+C:\Users\LENOVO\Desktop\projetGL\station-meteorologique\backend\src\main\java\edu\station\infrastructure\SoapConfiguration.java
+C:\Users\LENOVO\Desktop\projetGL\station-meteorologique\backend\src\main\java\edu\station\infrastructure\StationSoapEndpoint.java
+C:\Users\LENOVO\Desktop\projetGL\station-meteorologique\backend\src\main\java\edu\station\infrastructure\WebSocketConfiguration.java
 C:\Users\LENOVO\Desktop\projetGL\station-meteorologique\backend\src\main\java\edu\station\StationApplication.java
